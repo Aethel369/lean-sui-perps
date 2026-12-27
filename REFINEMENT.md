@@ -22,8 +22,14 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   `notional_val_eq`: the result read as `Nat` is `size * price / 1000000` when the product fits in 128 bits.
 * `fundingDeltaProgram` / `fundingDelta_exec`: the 13 instructions of `perps::market::funding_delta`.
 
-Not done yet: `Gt/Ge/Le`, `CastU64` uses in `pnl_of`, `Div` inside `pnl_of`/`funding_rate_bps`/`funding_owed_of`/
-`equity_of` (they need the bool branch of the direction and the `if` structure), then layers 2-6 below.
+* kit v0.4.0: `fundingOwedProgram` / `fundingOwed_exec` — the 40 instructions of `perps::market::funding_owed_of`
+  for every `(size, acc, entry)`: both early branches (`acc <= entry`, `size == 0` → 0), the `u128` `sub`/`mul`/`div`
+  by 1000000, the `Gt` clamp to `MAX_U64` and both `CastU64`s; the one hypothesis is the `u128` multiplication
+  overflow check, as the VM does it. `le`/`gt`/`ge` on u64 and u128, `sub`/`eq` on u128 and `callFn`/`callFnN`
+  (locals of a free function, `.uninit` up to `n`) are in the machine for it.
+
+Not done yet: `pnl_of` (44 instr., needs `BrFalse`/`Branch` with the `is_long` bool and two `StLoc` blocks),
+`funding_rate_bps` (39) and `equity_of` (38), then layers 2-6 below.
 
 ## Per-function measurement
 
