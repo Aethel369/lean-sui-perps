@@ -12,6 +12,19 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
 (`List UInt64` fields), two locals, a stack and a pc; proofs for `counter::add`, `counter::sub` and a guard
 (`addProgram`, `subProgram`, `guardProgram`).
 
+## Layer 1 done (kit v0.3.0)
+
+`Spec/U128.lean` (a 128-bit unsigned on `Fin (2^128)`, since Lean core has no `UInt128`), `Spec.Ins` with `ldConst128`,
+`castU128`, `castU64`, `div` and `Spec/Perps.lean`:
+
+* `notionalProgram` / `notional_exec`: the 8 instructions of `perps::market::notional_of` on the machine for every
+  `size price : UInt64` (the `u128` multiplication overflow is the only abort, pinned to the VM's own check);
+  `notional_val_eq`: the result read as `Nat` is `size * price / 1000000` when the product fits in 128 bits.
+* `fundingDeltaProgram` / `fundingDelta_exec`: the 13 instructions of `perps::market::funding_delta`.
+
+Not done yet: `Gt/Ge/Le`, `CastU64` uses in `pnl_of`, `Div` inside `pnl_of`/`funding_rate_bps`/`funding_owed_of`/
+`equity_of` (they need the bool branch of the direction and the `if` structure), then layers 2-6 below.
+
 ## Per-function measurement
 
 | function | instr | distinct opcodes | in `Spec.Ins` | missing opcodes |
