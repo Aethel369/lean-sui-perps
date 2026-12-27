@@ -48,8 +48,11 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
 
 1. **Pure opcodes of u64/u128 arithmetic and comparisons**: `Div`, `Gt`, `Ge`, `Le`, `LdConst`/`LdU128`
    (constant pool), `CastU64`/`CastU128` (truncating casts), with the Lean lemmas that relate the u64/u128 floor
-   division of the bytecode to the `Nat` division of `Perps.*` (`u64`/`u128` are `BitVec` in Lean: needs
-   `toNat` lemmas, e.g. `UInt64.toNat_div`).
+   division of the bytecode to the `Nat` division of `Perps.*`. A concrete prerequisite found while starting this
+   layer: **Lean core has no `UInt128`** (only `UInt8/16/32/64` and `BitVec n`), so the machine needs its own
+   128-bit layer (a `BitVec 128` wrapper or a `Nat`-modulo wrapper) with `+`, `*` (aborting on overflow as the
+   VM does), floor `/` and the `toNat` lemmas before `CastU128`, `LdConst(u128)` and `Div` can even be
+   stated.
 2. **Locals by reference and references**: `ImmBorrowLoc`, `MutBorrowLoc`, `FreezeRef`; the machine today has two
    locals with no borrow tracking, so it needs a reference kind (`&T`, `&mut T`, frozen) and the Move borrow
    discipline (no `&mut` while borrowed, moves out of locals) to state what `FreezeRef` preserves.
