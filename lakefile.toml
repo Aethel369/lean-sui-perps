@@ -1,0 +1,6 @@
+name = "lean-sui-perps"
+version = "0.1.0"
+defaultTargets = ["Program"]
+
+[[lean_lib]]
+name = "Program"

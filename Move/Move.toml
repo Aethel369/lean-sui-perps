@@ -1,0 +1,6 @@
+[package]
+name = "perps"
+edition = "2024"
+
+[addresses]
+perps = "0x0"
