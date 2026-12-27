@@ -1,0 +1,84 @@
+# Bytecode-level refinement of `open`, `close`, `liquidate`: the measured gap
+
+This file is the inventory of what separates the Lean model in `Program.lean` from a `RefinesModule` proof over the
+compiled bytecode of `perps::market`, measured on the disassembly the compiler produced for the published package
+(`sui move build --path Move --disassemble`; `Move/build/perps/disassembly/market.mvb`, 1882 instructions in the
+module).
+
+## What the kit's machine models today (`lean-sui-kit` v0.2.0 `Spec.Ins`)
+
+`CopyLoc MoveLoc StLoc ImmBorrowField MutBorrowField ReadRef WriteRef Add Sub Mul Lt Eq Not LdU64 LdTrue LdFalse
+Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uninit`; state = one object
+(`List UInt64` fields), two locals, a stack and a pc; proofs for `counter::add`, `counter::sub` and a guard
+(`addProgram`, `subProgram`, `guardProgram`).
+
+## Per-function measurement
+
+| function | instr | distinct opcodes | in `Spec.Ins` | missing opcodes |
+|---|---:|---:|---:|---|
+| `open` | 310 | 30 | 20 | `Call CastU128 CastU64 Div FreezeRef Gt ImmBorrowLoc LdConst Le Pack` |
+| `liquidate` | 290 | 29 | 17 | `Call CastU128 CastU64 Div FreezeRef Ge Gt ImmBorrowLoc LdConst LdU128 MutBorrowLoc Pack` |
+| `settle_close` | 246 | 28 | 16 | `Call CastU128 CastU64 Div FreezeRef Ge Gt ImmBorrowLoc LdConst LdU128 MutBorrowLoc Pack` |
+| `withdraw` | 172 | 24 | 16 | `Call CastU128 FreezeRef Gt ImmBorrowLoc LdConst Le Pack` |
+| `accrue` | 90 | 18 | 14 | `Call CastU128 Gt LdU128` |
+| `add_liquidity` | 84 | 25 | 16 | `Call CastU128 CastU64 Div FreezeRef Gt ImmBorrowLoc LdConst Le MutBorrowLoc` |
+| `deposit` | 61 | 22 | 15 | `Call FreezeRef Gt ImmBorrowLoc LdConst LdU128 Pack` |
+| `price_checked` | 46 | 18 | 13 | `Call CastU64 FreezeRef Gt ImmBorrowLoc LdConst Le Pop` |
+| `pnl_of` | 44 | 16 | 11 | `Call CastU128 CastU64 Div FreezeRef Gt ImmBorrowLoc LdConst` |
+| `funding_owed_of` | 40 | 17 | 11 | `Call CastU64 Div FreezeRef Gt ImmBorrowLoc LdConst LdU128 Pop` |
+| `funding_rate_bps` | 39 | 16 | 11 | `Call CastU128 CastU64 Div FreezeRef Gt ImmBorrowLoc LdConst` |
+| `equity_of` | 38 | 13 | 9 | `Call FreezeRef Gt ImmBorrowLoc LdConst` |
+| `close` | 17 | 6 | 4 | `Call FreezeRef` |
+| `funding_delta` | 13 | 6 | 3 | `Call CastU128 Div` |
+| `notional_of` | 8 | 6 | 3 | `Call CastU128 CastU64 LdU128` |
+
+`open`/`close`/`liquidate` also call (the `Call`/`CallGeneric` sites counted per function: `open` 13,
+`settle_close` 23, `liquidate` 25, `close` 5, `accrue` 2):
+
+* local functions: `price_checked`, `accrue`, `funding_rate_bps`, `funding_delta`, `funding_owed_of`,
+  `notional_of`, `pnl_of`, `equity_of`, `settle_close`;
+* Sui framework, **generic**: `balance::join<SUI>`, `balance::split<SUI>`, `balance::value<SUI>`,
+  `coin::from_balance<SUI>`, `coin::take<SUI>`, `coin::into_balance<SUI>`, `coin::value<SUI>`,
+  `table::borrow<address, Account>`, `table::borrow_mut<address, Account>`, `table::add<address, Account>`,
+  `table::contains<address, Account>`, `transfer::public_transfer<LpShare>`;
+* Sui framework, non-generic: `clock::timestamp_ms`, `tx_context::sender`, `object::id<Market>`,
+  `event::emit<Opened|Closed|Liquidated|Deposited|Withdrawn>`.
+
+## What closing it requires, in the order it must be built
+
+1. **Pure opcodes of u64/u128 arithmetic and comparisons**: `Div`, `Gt`, `Ge`, `Le`, `LdConst`/`LdU128`
+   (constant pool), `CastU64`/`CastU128` (truncating casts), with the Lean lemmas that relate the u64/u128 floor
+   division of the bytecode to the `Nat` division of `Perps.*` (`u64`/`u128` are `BitVec` in Lean: needs
+   `toNat` lemmas, e.g. `UInt64.toNat_div`).
+2. **Locals by reference and references**: `ImmBorrowLoc`, `MutBorrowLoc`, `FreezeRef`; the machine today has two
+   locals with no borrow tracking, so it needs a reference kind (`&T`, `&mut T`, frozen) and the Move borrow
+   discipline (no `&mut` while borrowed, moves out of locals) to state what `FreezeRef` preserves.
+3. **Struct values**: `Pack`/`Unpack` for `Account`, `Opened`, `Closed`, `Liquidated`, `Deposited`, `Withdrawn`
+   (the events need `drop`), typed fields (`Account.funding_entry : u128`, `Market` with three `Balance<SUI>` and a
+   `Table`), and `VecLen`/`VecImmBorrow` are **not** used by this module (checked: no `Vec*` opcode appears) — one
+   less layer than `accept` had.
+4. **Call frames**: `Call` to local functions (non-recursive in this module) with return pc, locals base and
+   return types; `open` needs a call tree of depth 3 (`open → accrue → funding_rate_bps → ...`).
+5. **Cross-module function specs with generics**: one `ModuleSpec`-style instance per framework function above,
+   instantiated at `SUI`/`Account`, stating the balance/table/clock/event effects (e.g. `balance::split` removes
+   `amount` from the balance and returns a balance of `amount`; `table::borrow_mut` returns a reference to the
+   account with its invariants; `coin::from_balance` turns a balance into a coin; `event::emit` does not touch
+   state). This is where the refinement meets the `Perps` formulas: the proof of `notional_of`, `pnl_of`,
+   `funding_owed_of`, `equity_of` at bytecode level instantiates those specs on the concrete instructions.
+6. **Abort codes**: `LdConst` + `Abort` for codes 1..15 (the machine already has `Abort (code : UInt64)`), and the
+   ordering of the checks as compiled (guards first, freshness in `price_checked`, `EMaxLeverage` after the fee
+   split).
+
+Estimate, honestly: this is not a single-round change. The kit's machine covers ~23 opcodes over a two-local,
+one-object state and proved 3 small programs; `open` alone is 310 instructions over a typed shared object with a
+table, three balances, u128 cancellation-free arithmetic and 13 call sites, and the three entry points pull in
+~1,100 instructions of compiled code plus ~16 framework specs. It is the same class of work as running the Move
+Prover on the module (`spec fun open ...` with `aborts_if`), and it would be done in the layer order above, one
+layer per round: L1+L2 (`div/gt/ge/le/const/casts`, `ImmBorrowLoc`/`FreezeRef`) with the pure-function proofs
+first — `notional_of` (8 instructions) and `funding_delta` (13) are the natural first targets because their
+bytecode uses only L1 opcodes — then L3 (`Pack`/`Unpack`), then L4 (frames), then L5 (module specs), and only then
+the composition to `open`/`close`/`liquidate`.
+
+What is NOT claimed anywhere in this repo: that any theorem in `Program.lean` is about the bytecode. The only link
+between the Move code and the model is the unit test `pure_math_matches_the_model`, which runs the same numbers
+through both.
