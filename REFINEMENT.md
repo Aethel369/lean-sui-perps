@@ -28,13 +28,10 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   overflow check, as the VM does it. `le`/`gt`/`ge` on u64 and u128, `sub`/`eq` on u128 and `callFn`/`callFnN`
   (locals of a free function, `.uninit` up to `n`) are in the machine for it.
 
-In progress (not proved): `pnl_of` (44 instr.). `pnlProgram` (the exact 44 instructions), `pnlInit` (10 locals:
-4 params + 6 `.uninit`), `pnlCore`/`pnlResult` are written and the execution was checked with `#eval` on concrete
-inputs, but the symbolic proof over its six cases (bool `is_long` × three branches: `hi <= lo` → 0, `size == 0` → 0,
-`size * (hi - lo) / 1000000`) did not close: after `cases isLong`, `pnlResult` must `match` on the Bool (an `if` on a
-Bool does not reduce after substitution), and each branch needs the `mark ≤ entry` / `size = 0` facts passed as
-explicit true/false equations plus the `UInt64.lt_iff_toNat_lt` conversions of its `¬ ≤` hypotheses; the kit is left
-at v0.4.0 (green) without this theorem — nothing was claimed that is not proved.
+* kit v0.5.0: `pnlProgram` / `pnl_exec` — the 44 instructions of `perps::market::pnl_of` for every
+  `(size, entry, mark, is_long)`: the `is_long` branch choosing `hi`/`lo` (`BrFalse 7`, two `StLoc` blocks), `Le`
+  and `Eq` into `%#3`, the `u64` `Sub` in the compute block, `CastU128` twice, the `u128` `Mul`/`Div` by 1000000 and
+  `CastU64`; `pnlCore`/`pnlResult` are the result function. Axioms: `[propext, Classical.choice, Quot.sound]`.
 
 Not done yet (after `pnl_of`):
 `funding_rate_bps` (39) and `equity_of` (38), then layers 2-6 below.
