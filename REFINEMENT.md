@@ -88,9 +88,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `loss` in locals 15/12/13 at `pc = 79` with empty stack (local 8 is emptied by `MoveLoc 8` at 49); exit via `ret`
   sentinel, fuel 60 (branch lengths 44/43).
 * kit v0.10.1: machine prep — `callFundingOwed` (`Call funding_owed_of`) and the `fundingOwed` model moved to
-  `Spec/PerpsDefs.lean`. Instructions 31–78 were proved in kit v0.11.0. `Balance<SUI>` (`split`/`join`/`value` conservation),
-  `borrow_mut` + `Pack` of the updated `Account`, `coin::from_balance`, `object::id<Market>` and `event::emit<Closed>`
-  are still unmodelled.
+  `Spec/PerpsDefs.lean`. Instructions 31–78 were proved in kit v0.11.0. Kit v0.12.0 adds the `Balance<SUI>`/`Coin<SUI>` model with
+  conservation (`splitVault_conserves`, `joinVault_conserves` over `Market.vault`) and the instructions
+  `balSplitField`/`balValueField`/`balJoinField`/`balValue`/`balSplit`/`balJoin`/`coinFromBalance`/`objectIdMarket`/
+  `emitClosed`, i.e. the machine side of instructions 79–245; the **proof of 79–245 itself is still not done**
+  (`borrow_mut` + `Pack` of the updated `Account`, the fee as `u64`, `debit`/`pay`/`fee_eff`/`payout`, the 6 remaining
+  `BrFalse` branches).
 
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
