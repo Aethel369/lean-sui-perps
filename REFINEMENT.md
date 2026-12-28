@@ -84,6 +84,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `object::id<Market>`, `event::emit<Closed>`, the remaining 6 `BrFalse` branches. Machine still needs a
   `Balance`/`Coin` model (split/join/value conservation) and `event::emit`/`object::id` as instructions.
 
+* kit v0.10.1: machine prep — `callFundingOwed` (`Call funding_owed_of`) and the `fundingOwed` model moved to
+  `Spec/PerpsDefs.lean`. **Instructions 31–78 of `settle_close` are not proved yet** (`acc_now` branch over
+  `funding_long`/`funding_short`, `owed = funding_owed_of`, `gain`/`loss` = two `pnl_of`); the attempt stalls in the
+  closing step of the `is_long` branch (see CHANGELOG 0.10.1 for the branch-length/fuel and `cases ha` notes).
+  `Balance<SUI>` (`split`/`join`/`value` conservation) and `event::emit`/`object::id` are still unmodelled.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
