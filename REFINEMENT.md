@@ -39,8 +39,18 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   branches (skew), `castU128` twice, the `u128` `Mul`/`Div` and `CastU64`. Axioms: `[propext, Classical.choice,
   Quot.sound]`.
 
-Not done yet: `equity_of` (38 instructions: the bool `is_long` branches of `pnl_of` plus `Le`/`Eq`, the `Add` of the
-two `pnl_of` sides in `u64` and the funding `Sub`), then layers 2-6 below.
+* kit v0.7.0: `equityProgram` / `equity_exec` — the 38 instructions of `perps::market::equity_of` for every
+  `(collateral, size, entry_price, is_long, price, funding_owed)`: two `Call pnl_of` (modelled by `Ins.callPnl` with
+  the semantics `pnl_exec` proves), the `u128` sums `gross`/`debit`, the `Le` branch and `Sub`/`CastU64`; the
+  overflow/underflow tests are discharged by `U128.addOverflow_ofU64` / `U128.subOverflow_eq_false_of_not_le`.
+
+**Layer 1 is complete**: the six pure functions of the module (`notional_of`, `pnl_of`, `funding_owed_of`,
+`funding_rate_bps`, `funding_delta`, `equity_of`) have bytecode-level proofs over `Spec.exec`, with no hypotheses.
+
+Next: layer 2 (`ImmBorrowLoc`/`MutBorrowLoc`/`FreezeRef` and typed fields for `Market`/`Balance`/`Table`), then
+layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
+`settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
+`open`/`close`/`liquidate`). `open`/`close`/`liquidate` are still NOT refined.
 
 ## Per-function measurement
 
