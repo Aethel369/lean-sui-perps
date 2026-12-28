@@ -47,8 +47,19 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
 **Layer 1 is complete**: the six pure functions of the module (`notional_of`, `pnl_of`, `funding_owed_of`,
 `funding_rate_bps`, `funding_delta`, `equity_of`) have bytecode-level proofs over `Spec.exec`, with no hypotheses.
 
-Next: layer 2 (`ImmBorrowLoc`/`MutBorrowLoc`/`FreezeRef` and typed fields for `Market`/`Balance`/`Table`), then
-layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
+## Layer 2 (references, FreezeRef, clock) — in progress
+
+* kit v0.8.0: `priceCheckedProgram` / `priceChecked_exec` — the 46 instructions of `perps::market::price_checked`:
+  `ImmBorrowField`/`ReadRef` on the `PriceFeed` fields (price = 0, ts_ms = 1, max_age_ms = 2; the disassembly's
+  handle numbers 1/2/3 are not the struct ordinals), `Call clock::timestamp_ms` (machine instruction `callTsMs` with
+  `m.now`), `Gt`/`Ge`/`Sub`/`Le`, and both aborts (3 `EBadPrice`, 2 `EStalePrice`, with the exact conditions).
+  Machine additions: operands `feedRef`/`feedField k`/`clockRef`, state fields `feed`/`now` (with defaults),
+  `freezeRef` (identity on references), `mutBorrowField` kept `obj`-only.
+* Still missing in layer 2: `MutBorrowLoc`/`ImmBorrowLoc` (borrowing a local struct by reference), `Pack`/`Unpack`
+  and the `Market`/`Account` structs, `Table` borrow, `balance`/`coin` references.
+
+Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
+borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
 `open`/`close`/`liquidate`). `open`/`close`/`liquidate` are still NOT refined.
 
