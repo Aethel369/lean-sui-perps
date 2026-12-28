@@ -33,12 +33,14 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   and `Eq` into `%#3`, the `u64` `Sub` in the compute block, `CastU128` twice, the `u128` `Mul`/`Div` by 1000000 and
   `CastU64`; `pnlCore`/`pnlResult` are the result function. Axioms: `[propext, Classical.choice, Quot.sound]`.
 
-Not done yet (after `pnl_of`): `funding_rate_bps` (39): the machine side is in (kit commit `379be1e`: `ldU128`,
-`u128` `Add`, `U128.mul_ofU64_lt`); the program and the model compile, but the symbolic proof stalls at the `u128`
-`Add` overflow test of the arm: after `simp only` rewrites it with `hadd`/`ofU64_val` to
-`if long.toNat + short.toNat < long.toNat then Step.err .arithmeticOverflow`, neither the `¬ (…)` hyp nor the
-`(…) = False` equation rewrites it (next attempt: `by_cases` on that inequality + `split`, instead of an equation in
-`simp only`). Then `equity_of` (38), then layers 2-6 below.
+* kit v0.6.0: `fundingRateProgram` / `fundingRate_exec` — the 39 instructions of `perps::market::funding_rate_bps`
+  for every `(long_size, short_size, funding_bps)`, unconditional: the `u128` `Add` (total) with the overflow test
+  discharged by `U128.addOverflow_ofU64`, the `Eq`/`LdU128 0` branch, the `Gt` between the two sizes, both `Sub`
+  branches (skew), `castU128` twice, the `u128` `Mul`/`Div` and `CastU64`. Axioms: `[propext, Classical.choice,
+  Quot.sound]`.
+
+Not done yet: `equity_of` (38 instructions: the bool `is_long` branches of `pnl_of` plus `Le`/`Eq`, the `Add` of the
+two `pnl_of` sides in `u64` and the funding `Sub`), then layers 2-6 below.
 
 ## Per-function measurement
 
