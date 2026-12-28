@@ -158,6 +158,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   = .ok s'`. `MarketState`/`AccountState` and the `accrue*` models live in `Spec/PerpsDefs.lean` (no import cycle).
   Open modeling note: `callPriceChecked` vs `priceCheckedProgram` equivalence is not yet a proved lemma.
 
+* kit v0.23.0: **`withdraw` 40–97 proved** (`withdrawLedgerProgram` / `withdrawLedger_exec`): account borrow + read,
+  funding accumulators (11/16), `acc_now` (8), `owed = funding_owed_of` (13), the `owed < collateral` guard (`Abort 6`),
+  `free = collateral - owed` (9) and `amount ≤ free`; exits `pc = 104` / `pc = 98`. Models `withdrawAccNow`,
+  `withdrawOwed`, `withdrawFree`. Note on the guard: the VM's `Lt` computes `a < b` with the first pushed operand as
+  `a`, so the bytecode continues only when `owed < collateral` (strict); `withdrawLedger_exec` takes that hypothesis.
+  **`withdraw` 98–171 open**.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
