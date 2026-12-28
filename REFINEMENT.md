@@ -102,6 +102,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `borrow_mut` + `Pack` of the updated `Account`, `coin::from_balance`, `object::id<Market>`, `event::emit<Closed>`,
   6 `BrFalse` branches).
 
+* kit v0.14.0: **instructions 100–123 proved** (`settleGainProgram` / `settleGain_exec`): the `gain > 0` block —
+  `balance::value(liquidity) ≥ gain` else abort 8, `settle.join(liquidity.split(gain))`; falls to pc 124 (also the
+  `gain = 0` skip), liquidity conservation in `toNat`, `settle` grows by `gain`. **124–245 still open**: `debit` sum,
+  `pay`, `fee_eff`, `payout`, `borrow_mut` + `Pack` of the updated `Account`, `coin::from_balance`,
+  `object::id<Market>`, `event::emit<Closed>`.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
