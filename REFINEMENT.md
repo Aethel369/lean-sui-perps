@@ -55,8 +55,14 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   `m.now`), `Gt`/`Ge`/`Sub`/`Le`, and both aborts (3 `EBadPrice`, 2 `EStalePrice`, with the exact conditions).
   Machine additions: operands `feedRef`/`feedField k`/`clockRef`, state fields `feed`/`now` (with defaults),
   `freezeRef` (identity on references), `mutBorrowField` kept `obj`-only.
-* Still missing in layer 2: `MutBorrowLoc`/`ImmBorrowLoc` (borrowing a local struct by reference), `Pack`/`Unpack`
-  and the `Market`/`Account` structs, `Table` borrow, `balance`/`coin` references.
+* kit v0.9.0: `accrueProgram` / `accrue_exec` — the 90 instructions of `perps::market::accrue`, with the `Market`
+  state as `MarketState` (fields 0–5: long_size, short_size, funding_bps, last_funding_ms, funding_long,
+  funding_short), `marketRef`/`marketField k`, `MarketState.read`/`.write`, `callFundingRate` (`funding_rate_bps`)
+  and `callFundingDelta` (`funding_delta`). The theorem covers both outcomes: the resulting `MarketState` and `pc=89`,
+  or `arithmeticOverflow` when a `funding_long`/`funding_short` `u128` add overflows. Axioms: standard.
+* Still missing in layer 2: `ImmBorrowLoc`/`MutBorrowLoc` (borrowing a local struct by reference), `Pack`/`Unpack`
+  of `Account`, `Table` borrow, `balance`/`coin` references, `event::emit`, and `settle_close`/`withdraw`/`close`/
+  `liquidate`/`open` (346+ instructions each with many call sites).
 
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
