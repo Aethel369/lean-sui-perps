@@ -137,6 +137,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (tramos 0–30, 31–78, 79–99, 100–123, 124–142, 143–155, 156–168, 169–204, 205–245).
   **Still unrefined**: `withdraw` (172), `close` (17), `liquidate` (290), `open` (310).
 
+* kit v0.20.0: **`withdraw` instructions 0–14 proved** (`withdrawGuardProgram` / `withdrawGuard_exec`): the
+  `amount > 0` guard, `Abort 1` otherwise, exit `pc = 15`. **`withdraw` 15–171 open** (172 instructions): after the
+  guard it calls `price_checked`, `accrue`, `tx_context::sender` (needs a `sender` model arm yielding `.addr`),
+  `table::contains`/`borrow`, `equity_of`, `funding_owed`, then splits the vault, joins `liquidity`, clears the
+  account fields and returns `Coin<SUI>`.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
