@@ -119,6 +119,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   long_size/short_size decrement, `borrow_mut` + `Pack` of the zeroed `Account`, `payout`, `coin::from_balance`,
   `object::id<Market>`, `event::emit<Closed>`, `ret`.
 
+* kit v0.17.0: **instructions 143–155 proved** (`settlePayJoinProgram` / `settlePayJoin_exec`): `pay` to local 16 and
+  the `pay > 0` join `liquidity.join(settle.split(pay))`, exit `pc = 156`. **169–245 still open**: the `fee_eff > 0`
+  join into `insurance` (needs the `insurance` field, handle 24, in `MarketState`), the `is_long` decrement of
+  `long_size`/`short_size`, `borrow_mut` + `Pack` of the zeroed `Account`, `payout`, `coin::from_balance`,
+  `object::id<Market>`, `event::emit<Closed>`, `ret`.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
