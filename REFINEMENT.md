@@ -165,6 +165,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `a`, so the bytecode continues only when `owed < collateral` (strict); `withdrawLedger_exec` takes that hypothesis.
   **`withdraw` 98–171 open**.
 
+* kit v0.24.0: **`withdraw` 135–171 proved** (`withdrawPayProgram` / `withdrawPay_exec`): `table::borrow_mut`,
+  `collateral := kept`, `funding_entry := long_acc/short_acc`, `coin::take` from `vault` (new `Ins.coinTake`),
+  `object::id<Market>`, `Pack Withdrawn` (new `Ins.packWithdrawn`) + `emit`, return of `[.coin amount]` at `pc = 171`.
+  **`withdraw` 98–134 still open** (the `free - amount` kept computation, the `size > 0` leverage check
+  `notional_of(size, price) ≤ kept * max_leverage` with `Abort 12`, and the `Abort 6` path 98–103).
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
