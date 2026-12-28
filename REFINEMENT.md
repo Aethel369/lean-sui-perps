@@ -33,8 +33,12 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   and `Eq` into `%#3`, the `u64` `Sub` in the compute block, `CastU128` twice, the `u128` `Mul`/`Div` by 1000000 and
   `CastU64`; `pnlCore`/`pnlResult` are the result function. Axioms: `[propext, Classical.choice, Quot.sound]`.
 
-Not done yet (after `pnl_of`):
-`funding_rate_bps` (39) and `equity_of` (38), then layers 2-6 below.
+Not done yet (after `pnl_of`): `funding_rate_bps` (39): the machine side is in (kit commit `379be1e`: `ldU128`,
+`u128` `Add`, `U128.mul_ofU64_lt`); the program and the model compile, but the symbolic proof stalls at the `u128`
+`Add` overflow test of the arm: after `simp only` rewrites it with `hadd`/`ofU64_val` to
+`if long.toNat + short.toNat < long.toNat then Step.err .arithmeticOverflow`, neither the `¬ (…)` hyp nor the
+`(…) = False` equation rewrites it (next attempt: `by_cases` on that inequality + `split`, instead of an equation in
+`simp only`). Then `equity_of` (38), then layers 2-6 below.
 
 ## Per-function measurement
 
