@@ -64,6 +64,26 @@ Pop BrTrue BrFalse Branch Abort Ret`; operands `u64 | bool | obj | field k | uni
   of `Account`, `Table` borrow, `balance`/`coin` references, `event::emit`, and `settle_close`/`withdraw`/`close`/
   `liquidate`/`open` (346+ instructions each with many call sites).
 
+### `settle_close` — 246 instructions, 23 call sites (measured)
+
+Opcodes (counts): CopyLoc 30, MoveLoc 25, ImmBorrowField 24, Call 23, ReadRef 22, ImmBorrowLoc 21, StLoc 19,
+MutBorrowField 11, BrFalse 10, Pop 9, LdU 8, Branch 7, Gt 6, CastU 6, WriteRef 6, LdConst 4, Abort 3, MutBorrowLoc 3,
+Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balance::value<SUI>` 6, `balance::split<SUI>`
+4, `balance::join<SUI>` 3, `pnl_of` 2, `table::contains<address, Account>`, `table::borrow<address, Account>`,
+`table::borrow_mut<address, Account>`, `funding_owed_of`, `notional_of`, `coin::from_balance<SUI>`,
+`object::id<Market>`, `event::emit<Closed>`. Aborts: 5 (`ENoAccount`), 13 (`ENoPosition`), 8 (`EVaultInsolvent`).
+
+* kit v0.10.0: **prefix proved** — `settleGuardProgram` / `settleGuard_exec` (instructions 0–30): `accounts.contains`
+  else abort 5; `table::borrow` + `ReadRef` → local 18; `ImmBorrowLoc` + `Account.size > 0` else abort 13; on
+  success `pc = 31` (a `ret` sentinel in the program), empty stack, state unchanged. Machine additions: `AccountState`,
+  `addr`/`ctxRef`/`acctRef`/`acctVal`/`acctField k`, `acctPresent`/`acct`, `tableContains`, `tableBorrow`,
+  `immBorrowLoc`.
+* Not yet proved in `settle_close` (instructions 31–245): `borrow_mut` + `Pack` of the updated `Account` (new
+  `funding_entry`, collateral), the `u128` fee (`notional * open_fee_bps / 10000`), `Balance<SUI>` `split`/`join`/
+  `value` on `vault`/`liquidity`/`settle`, `debit = loss + owed`, `pay`, `fee_eff`, `payout`, `coin::from_balance`,
+  `object::id<Market>`, `event::emit<Closed>`, the remaining 6 `BrFalse` branches. Machine still needs a
+  `Balance`/`Coin` model (split/join/value conservation) and `event::emit`/`object::id` as instructions.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
