@@ -148,6 +148,16 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `tx_context::sender`, `table::contains` and `Abort 5`. Exit `pc = 40`. **`withdraw` 40–171 open**.
   New machine arms: `callPriceChecked`, `callAccrue`, `callSender`, `freezeRef` on `.ctxRef`.
 
+* kit v0.21.0: **`withdraw` instructions 15–39 proved** (`withdrawGateProgram` / `withdrawGate_exec`):
+  `price_checked`, `accrue` (modeled as identity on `mkt` — limitation, see `accrue_exec` for the real effect),
+  `tx_context::sender`, `table::contains` and `Abort 5`. Exit `pc = 40`. **`withdraw` 40–171 open**.
+  New machine arms: `callPriceChecked`, `callAccrue`, `callSender`, `freezeRef` on `.ctxRef`.
+
+* kit v0.22.0: the `callAccrue`-as-identity limitation is gone — `Ins.callAccrue` now uses `accrueModel` (proved
+  equal to the bytecode by `accrue_exec`), so `withdrawGate_exec` gives `m.mkt = s'` from `hacc : accrueModel s p now
+  = .ok s'`. `MarketState`/`AccountState` and the `accrue*` models live in `Spec/PerpsDefs.lean` (no import cycle).
+  Open modeling note: `callPriceChecked` vs `priceCheckedProgram` equivalence is not yet a proved lemma.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
