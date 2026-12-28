@@ -95,6 +95,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (`borrow_mut` + `Pack` of the updated `Account`, the fee as `u64`, `debit`/`pay`/`fee_eff`/`payout`, the 6 remaining
   `BrFalse` branches).
 
+* kit v0.13.0: **instructions 79–99 proved** (`settleFeeProgram` / `settleFee_exec`): `notional_of(size, price)`,
+  the fee `notional * open_fee_bps / 10000` in `u128` cast to `u64` (local 10) and `settle = vault.split(collateral)`
+  (local 19), conditional on the `u128` mul check and `collateral ≤ vault`; postcondition includes the conservation
+  `vault' + collateral = vault` on `toNat`. **100–245 still open** (`debit`, `pay`, `fee_eff`, `payout`,
+  `borrow_mut` + `Pack` of the updated `Account`, `coin::from_balance`, `object::id<Market>`, `event::emit<Closed>`,
+  6 `BrFalse` branches).
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
