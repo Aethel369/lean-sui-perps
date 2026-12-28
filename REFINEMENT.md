@@ -131,6 +131,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   collateral, funding_entry := 0), `payout = settle.value()`, `coin::from_balance`, `object::id<Market>`,
   `Pack Closed` + `event::emit<Closed>`, `MoveLoc 14; Ret`.
 
+* kit v0.19.0: **instructions 205–245 proved** (`settleCloseFinishProgram` / `settleCloseFinish_exec`):
+  `table::borrow_mut` + zeroing of the `Account` fields, `payout`, `coin::from_balance`, `object::id<Market>`,
+  `Pack Closed` + `event::emit<Closed>`, `Ret`. **`settle_close` (246 instructions) is bytecode-refined in full**
+  (tramos 0–30, 31–78, 79–99, 100–123, 124–142, 143–155, 156–168, 169–204, 205–245).
+  **Still unrefined**: `withdraw` (172), `close` (17), `liquidate` (290), `open` (310).
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
