@@ -198,6 +198,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (290), `deposit` (61), `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17),
   `poke` (10), `new_feed` (44), `set_price` (44) and the views.
 
+* kit v0.36.0: **`new_market` (99 instructions) refined end-to-end** in `Spec/NewMarket.lean`:
+  `new_market_exec` against `newMarketModel` — the three guard groups (abort 9), the u128 `mmr * max_leverage < 10000`
+  check (mul overflow by `U128.div_mul_ofU64_of_ne`, `mmr = 0` short-circuit), `object::new`, `sender`, three
+  `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
+  `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
+  axioms `[propext, Classical.choice, Quot.sound]`.
 * kit v0.35.0: **`remove_liquidity` (95 instructions) refined end-to-end** in `Spec/RemoveLiquidity.lean`:
   `remove_liquidity_exec` against `removeLiquidityModel` — LpShare unpack, market-id equality via the abstract
   bit (`rightMarket`, abort 15), shares > 0 / shares ≤ lp_supply (abort 9), payout = shares * liquidity /
