@@ -198,6 +198,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (290), `deposit` (61), `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17),
   `poke` (10), `new_feed` (44), `set_price` (44) and the views.
 
+* kit v0.35.0: **`remove_liquidity` (95 instructions) refined end-to-end** in `Spec/RemoveLiquidity.lean`:
+  `remove_liquidity_exec` against `removeLiquidityModel` — LpShare unpack, market-id equality via the abstract
+  bit (`rightMarket`, abort 15), shares > 0 / shares ≤ lp_supply (abort 9), payout = shares * liquidity /
+  lp_supply in u128 with mul-overflow and div-by-zero handled, payout ≤ total (abort 8), lp_supply -= shares,
+  coin::take on liquidity, UID delete, LiquidityRemoved event, Coin<SUI> return; machine gains
+  `unpackLpShare`, `objectDelete`, `coinTakeLiq`. 0 warnings; axioms `[propext, Classical.choice, Quot.sound]`.
 * kit v0.34.0: **`add_liquidity` (84 instructions) refined end-to-end** in `Spec/AddLiquidity.lean`
   (unconditional): `add_liquidity_exec` against `addLiquidityModel` — amount > 0, first-LP shares = amount vs
   `amount * lp_supply / liquidity` (u128 mul/div, div-by-zero and mul-overflow checked), shares > 0, liquidity join
