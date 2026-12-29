@@ -204,6 +204,15 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.38.0: **`open` (310 instructions) refined end-to-end** in `Spec/Open.lean`:
+  `open_exec` (`OpenExec (openInit …) (openModel …)`, unconditional): paused (11), size 0 (1), size > max_size (7),
+  price 0/stale (3/2), `accrueModel` error, absent account (5), flip guard (14), `owed < collateral` (6), new_size
+  overflow/max_size, entry computation (`rec.size = 0 → price` else weighted average in u128), notional/fee checks,
+  fee guard, leverage guard (12), fee > 0 vault→insurance split/join with overflow/`0x2000b`, long/short size add
+  overflow, account writes (size, is_long, entry_price, collateral, funding_entry), `Opened` event and `Ret`
+  (`pc = 309`). Machine gains `packOpened` and `AccountState.write` field 1 (`is_long`). Axioms
+  `[propext, Classical.choice, Quot.sound]`; `lake build` 0 warnings; lskTool test 20/20. **Every entry point of
+  `perps::market` is now bytecode-refined.**
 * kit v0.37.0: **`liquidate` (290 instructions) refined end-to-end** in `Spec/Liquidate.lean`:
   `liquidate_exec` (`LiqExec (liquidateInit …) (liquidateModel …)`): price_checked/accrue/presence (aborts 3/2,
   accrue error, 5), `size > 0` (13), `acc_now`, `owed`/`equity`/`notional`, MMR guard `equity*10000 < notional*mmr_bps`
@@ -322,8 +331,8 @@ first — `notional_of` (8 instructions) and `funding_delta` (13) are the natura
 bytecode uses only L1 opcodes — then L3 (`Pack`/`Unpack`), then L4 (frames), then L5 (module specs), and only then
 the composition to `open`/`close`/`liquidate`.
 
-**Current status (kit v0.37.0):** every entry point of `perps::market` is bytecode-refined except `open` (310
-instructions). `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172), `close` (17/17),
+**Current status (kit v0.38.0):** every entry point of `perps::market` is bytecode-refined, including `open`
+(310/310). `open` (310/310), `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172), `close` (17/17),
 `deposit`, `add_liquidity`, `remove_liquidity`, `new_market`, `poke`, the small setters/getters and the views are
 proved in `Spec/`.
 
