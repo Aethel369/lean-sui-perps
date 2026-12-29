@@ -204,6 +204,11 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.40.0 (layer 5): **Sui framework specs** in `Spec/FrameworkBalance.lean`, `Spec/FrameworkTable.lean`,
+  `Spec/FrameworkHost.lean` (aggregated by `Spec/Framework.lean`): explicit specs and `step`-arm implementation
+  theorems for `balance::{split,join,value,zero}`, `coin::{value,into_balance,take,from_balance}`,
+  `table::{contains,borrow,borrow_mut,add,new}`, `clock::timestamp_ms`, `tx_context::sender`,
+  `object::{id,new,delete}`, `event::emit`, `transfer::share_object`. `lake build` 68 jobs, 0 warnings.
 * kit v0.39.0 (layer 4): **call frames** in `Spec/FramePriceAccrue.lean`, `Spec/FrameMath.lean`,
   `Spec/FrameSettle.lean`, `Spec/CallFrames.lean`: `frameFor`/`CallFrame.run` execute each local callee's actual
   bytecode program (`price_checked`, `accrue`, `pnl_of`, `equity_of`, `funding_rate_bps`, `funding_owed_of`,
