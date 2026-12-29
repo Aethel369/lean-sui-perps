@@ -184,6 +184,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (`poke`, `add_liquidity`, `remove_liquidity`, `deposit`, `new_market`, `set_paused`, `account_of`, `*_of`,
   `*_value`, `lp_supply`).
 
+* kit v0.27.0: **`callPriceChecked_refines` proved** — the `Ins.callPriceChecked` arm is formally equivalent to the
+  46-instruction `priceCheckedProgram` (same outcome on `pc = 0`, stack `.clockRef :: .feedRef :: t`,
+  `feed = [p, ts, ma]`: yield with `r.stack ++ t` / `pc = 1`, or the same abort). The modeling note from v0.22.0 is
+  closed. Remaining unrefined functions unchanged: `open` (310), `close` (17), `liquidate` (290), `deposit` (61),
+  `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17), `poke` (10), `new_feed` (44),
+  `set_price` (44) and the views.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
