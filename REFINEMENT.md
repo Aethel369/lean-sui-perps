@@ -176,6 +176,14 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   open — the attempted tramo did not close (blocker: the `brFalse` `if` landing in the instruction index is not
   rewritten by `simp only`; WIP patch at `scratch/wip_withdraw_kept.patch`, tree reverted to a green state).
 
+* kit v0.26.0: **`withdraw` 98–134 proved** (`withdrawAbort6Program` / `withdrawAbort6_exec` for 98–103 and
+  `withdrawKeptProgram` / `withdrawKept_exec` for 104–134: `kept = free - amount`, `size > 0` leverage check
+  `notional_of(size, price) ≤ kept * max_leverage` with the u128 overflow check, `Abort 12`, exit `pc = 135`).
+  **`withdraw` (172 instructions) is bytecode-refined in full**: 0–14, 15–39, 40–97, 98–103, 104–134, 135–171.
+  **Still unrefined**: `open` (~310 instr.), `close` (~316 instr.), `liquidate` (~341 instr.) and the public views
+  (`poke`, `add_liquidity`, `remove_liquidity`, `deposit`, `new_market`, `set_paused`, `account_of`, `*_of`,
+  `*_value`, `lp_supply`).
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
