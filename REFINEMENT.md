@@ -191,6 +191,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17), `poke` (10), `new_feed` (44),
   `set_price` (44) and the views.
 
+* kit v0.28.0: **`close` (17 instructions) proved** (`closeProgram` / `close_exec`): `price_checked`, `price`,
+  `accrue` (via `accrueModel`), `sender`, `settle_close` call (abstracted by `Ins.callSettleClose` + `M.payout`),
+  `Ret`; ends at `pc = 16` with `[.coin pay]` and `mkt = s'`. **Open**: composing the 9 `settleClose*` tramos into the
+  callee effect of `Ins.callSettleClose` (real payout and state update). Still unrefined: `open` (310), `liquidate`
+  (290), `deposit` (61), `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17),
+  `poke` (10), `new_feed` (44), `set_price` (44) and the views.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
