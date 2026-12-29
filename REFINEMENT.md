@@ -198,6 +198,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (290), `deposit` (61), `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17),
   `poke` (10), `new_feed` (44), `set_price` (44) and the views.
 
+* kit v0.30.0: **`settle_close` composition closed** — `Spec/SettleClose.lean` proves `settleClose_exec`
+  (`exec settleCloseProgram 246` matches `settleCloseModel`, with `settleCloseAcct` zeroing the account and
+  `settleClose_absent` for abort 5) and the `Ins.callSettleClose` arm now applies the model (no `M.payout`
+  abstraction). `close_exec` is updated: `close` ends with the model's post state, zeroed account and real
+  `Coin<SUI>` payout (or the model's error). Axioms: `[propext, Classical.choice, Quot.sound]`; 0 warnings.
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
