@@ -204,6 +204,16 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.37.0: **`liquidate` (290 instructions) refined end-to-end** in `Spec/Liquidate.lean`:
+  `liquidate_exec` (`LiqExec (liquidateInit …) (liquidateModel …)`): price_checked/accrue/presence (aborts 3/2,
+  accrue error, 5), `size > 0` (13), `acc_now`, `owed`/`equity`/`notional`, MMR guard `equity*10000 < notional*mmr_bps`
+  (10), `raw_bounty`/`bounty`, `gain`/`loss` via `pnl_of`, `vault.split(collateral)` (`0x2000b`), the `gain > 0`
+  liquidity split/join (8, overflow), `debit`/`pay` (`liq_pay_settle`/`liq_pay_debit`), `pay > 0` liquidity join,
+  `rest = settle - bounty` underflow and `rest > 0` insurance join, size decrement overflow, account zeroing via
+  `borrow_mut`, `coin::from_balance`, `Liquidated` event and `Ret`. Hypotheses: the two VM u128 mul checks
+  (`notional * mmr_bps`, `notional * 100`); literal pc 224 corrected to `balSplit`; payout corrected to `bounty`.
+  Axioms `[propext, Classical.choice, Quot.sound]`; `lake build` 0 warnings; lskTool test 20/20. **Still unrefined:
+  `open` (310 instructions)** (the rest of the module is proved since v0.36.0).
 * kit v0.35.0: **`remove_liquidity` (95 instructions) refined end-to-end** in `Spec/RemoveLiquidity.lean`:
   `remove_liquidity_exec` against `removeLiquidityModel` — LpShare unpack, market-id equality via the abstract
   bit (`rightMarket`, abort 15), shares > 0 / shares ≤ lp_supply (abort 9), payout = shares * liquidity /
@@ -311,6 +321,11 @@ layer per round: L1+L2 (`div/gt/ge/le/const/casts`, `ImmBorrowLoc`/`FreezeRef`) 
 first — `notional_of` (8 instructions) and `funding_delta` (13) are the natural first targets because their
 bytecode uses only L1 opcodes — then L3 (`Pack`/`Unpack`), then L4 (frames), then L5 (module specs), and only then
 the composition to `open`/`close`/`liquidate`.
+
+**Current status (kit v0.37.0):** every entry point of `perps::market` is bytecode-refined except `open` (310
+instructions). `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172), `close` (17/17),
+`deposit`, `add_liquidity`, `remove_liquidity`, `new_market`, `poke`, the small setters/getters and the views are
+proved in `Spec/`.
 
 What is NOT claimed anywhere in this repo: that any theorem in `Program.lean` is about the bytecode. The only link
 between the Move code and the model is the unit test `pure_math_matches_the_model`, which runs the same numbers
