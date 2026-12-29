@@ -198,6 +198,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (290), `deposit` (61), `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17),
   `poke` (10), `new_feed` (44), `set_price` (44) and the views.
 
+* kit v0.31.0: **`poke` (10 instructions) and 16 views refined end-to-end** in `Spec/Small.lean`:
+  `poke_exec`; `long_size`/`short_size`/`funding_long`/`funding_short`/`last_funding_ms`;
+  `vault_value`/`liquidity_value`/`insurance_value`; `feed_price`/`feed_ts`; `size_of`/`is_long_of`/
+  `entry_price_of`/`collateral_of`; `account_of` (abort `0x20005` when absent); `has_account`.
+  `lakefile.toml` now lists `Spec.SettleClose` and `Spec.Small` in `defaultTargets`. 0 warnings; axioms
+  `[propext, Classical.choice, Quot.sound]`.
 * kit v0.30.0: **`settle_close` composition closed** — `Spec/SettleClose.lean` proves `settleClose_exec`
   (`exec settleCloseProgram 246` matches `settleCloseModel`, with `settleCloseAcct` zeroing the account and
   `settleClose_absent` for abort 5) and the `Ins.callSettleClose` arm now applies the model (no `M.payout`
