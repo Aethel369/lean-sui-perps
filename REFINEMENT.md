@@ -198,6 +198,11 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   (290), `deposit` (61), `add_liquidity` (84), `remove_liquidity` (95), `new_market` (99), `set_paused` (17),
   `poke` (10), `new_feed` (44), `set_price` (44) and the views.
 
+* kit v0.32.0: **`lp_supply`, `shares_of`, `set_paused`, `set_price`, `new_feed` refined end-to-end** in
+  `Spec/Small.lean` (5 more functions; `MarketState`/`M` extended with `lpSupply`, `mmrBps`, `maxSize`, `paused`,
+  `senderIsAdmin` — the abstract admin-address equality bit — and `share`; `admin` checked under that hypothesis,
+  feed state represented by `M.feed = [price, ts, max_age]`). 0 warnings; axioms
+  `[propext, Classical.choice, Quot.sound]`.
 * kit v0.31.0: **`poke` (10 instructions) and 16 views refined end-to-end** in `Spec/Small.lean`:
   `poke_exec`; `long_size`/`short_size`/`funding_long`/`funding_short`/`last_funding_ms`;
   `vault_value`/`liquidity_value`/`insurance_value`; `feed_price`/`feed_ts`; `size_of`/`is_long_of`/
