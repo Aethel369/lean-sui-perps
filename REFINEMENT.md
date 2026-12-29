@@ -204,6 +204,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.39.0 (layer 4): **call frames** in `Spec/FramePriceAccrue.lean`, `Spec/FrameMath.lean`,
+  `Spec/FrameSettle.lean`, `Spec/CallFrames.lean`: `frameFor`/`CallFrame.run` execute each local callee's actual
+  bytecode program (`price_checked`, `accrue`, `pnl_of`, `equity_of`, `funding_rate_bps`, `funding_owed_of`,
+  `funding_delta`, `notional_of`, `settle_close`) and splice its result into the caller; `frameFor_call*` proves
+  exact agreement with the summary `step` (`.ok` ↔ `.yield`, same errors). `accrue` conditional on termination.
+  `lake build` 60 jobs, 0 warnings.
 * kit v0.38.0: **`open` (310 instructions) refined end-to-end** in `Spec/Open.lean`:
   `open_exec` (`OpenExec (openInit …) (openModel …)`, unconditional): paused (11), size 0 (1), size > max_size (7),
   price 0/stale (3/2), `accrueModel` error, absent account (5), flip guard (14), `owed < collateral` (6), new_size
