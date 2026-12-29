@@ -171,6 +171,11 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   **`withdraw` 98–134 still open** (the `free - amount` kept computation, the `size > 0` leverage check
   `notional_of(size, price) ≤ kept * max_leverage` with `Abort 12`, and the `Abort 6` path 98–103).
 
+* kit v0.25.0: `MarketState.maxLeverage` (field 11) added to the model; `withdraw` 98–134 (**Abort 6 path, `kept =
+  free - amount`, `size > 0` leverage check `notional_of(size, price) ≤ kept * max_leverage`, `Abort 12**) is still
+  open — the attempted tramo did not close (blocker: the `brFalse` `if` landing in the instruction index is not
+  rewritten by `simp only`; WIP patch at `scratch/wip_withdraw_kept.patch`, tree reverted to a green state).
+
 Next: the rest of layer 2 (borrowing a local struct by reference, `Pack`/`Unpack` of `Market`/`Account`, `Table`
 borrow, `balance`/`coin` references), then layer 3 (`Pack`/`Unpack` of `Account`, events), layer 4 (`Call` frames to `price_checked`, `accrue`,
 `settle_close`), layer 5 (the ~16 framework function specs, generic in `SUI`/`Account`), layer 6 (composition of
