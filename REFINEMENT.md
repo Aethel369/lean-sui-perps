@@ -204,6 +204,12 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.42.0: **`withdraw_exec` closed end-to-end** in `Spec/Withdraw.lean` (`withdrawInit`,
+  `withdrawModel`, `withdraw_exec` over the full 172-instruction `withdrawProgram` composing the six tramo
+  theorems; amount 0 abort 1, price abort 3/2, accrue error, absent abort 5, owed/free abort 6, leverage guard
+  with exact u128 Mul overflow check abort 12/arithmeticOverflow, vault take abort `0x2000b`, account update and
+  `Withdrawn`; `.ok` gives `pc = 171`, stack `[.coin amount]`, final market/account; unconditional). `lake build`
+  78 jobs, 0 warnings; axioms `[propext, Classical.choice, Quot.sound]`.
 * kit v0.41.0 (layer 6): **module composition and bytecode link** in `Spec/MarketModule.lean`,
   `Spec/PerpsDecode.lean`, `Spec/MarketRuntime.lean`, `Spec/Market.lean`: module inventory
   (`MarketEntry.program_length`) and `market_module_refines` bundle; decoder from the compiled
