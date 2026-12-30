@@ -204,6 +204,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.45.0: **`FrameSide`**: maximal discharge of `CallSide`. `MulCheck`/fits characterization; pnl, notional,
+  fundingDelta `h1` and all other call payloads discharged unconditionally; `SafeCall` isolates only the two
+  partial u128 products (`fundingOwed size*(acc-entry)` and `fundingDelta (price*rate)*elapsed`);
+  `callSide_of_safe`, `frameExec_simulates_of_safe`; `not_callSide_universal` proves `CallSide` is not universal.
+  `lake build` 88 jobs, 0 warnings. Remaining gap: `callFundingOwed`/`callFundingDelta` summary arms ignore
+  u128 Mul overflow (callee aborts) so those two arms need overflow-aware summary/models for a fully
+  unconditional simulation.
 * kit v0.44.0: **nested frame-stack semantics** in `Spec/FrameExec.lean`: real caller-frame stack with
   `frameStep`/`frameExec`, nested callee execution, `ret` splicing via `returnTo`, termination via `frameMeasure`,
   `frameExec_simulates` (under `CallSide` along reachable states), and end-to-end `open_frame_exec`,
