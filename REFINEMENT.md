@@ -204,6 +204,11 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.43.0: **Layer-4/6 gap closure**: `Spec/FrameAccrueTerm.lean` (`accrue_terminates`, unconditional
+  `frame_callAccrue_total`/`frameFor_callAccrue_total`), `Spec/FrameGeneral.lean` (`frameFor_call*_at` for
+  arbitrary code/pc, all 9 calls), `Spec/MarketWithdraw.lean` (`MarketModuleRefinesFull` including `withdraw_exec`),
+  `PerpsDecode` now checks `withdraw` as a full 172/172 body, and `lskTool test` runs the `market.mv` check
+  (`PASS … 39 bodies equal their Spec literals; withdraw: 172/172 …`). `lake build` 84 jobs, 0 warnings.
 * kit v0.42.0: **`withdraw_exec` closed end-to-end** in `Spec/Withdraw.lean` (`withdrawInit`,
   `withdrawModel`, `withdraw_exec` over the full 172-instruction `withdrawProgram` composing the six tramo
   theorems; amount 0 abort 1, price abort 3/2, accrue error, absent abort 5, owed/free abort 6, leverage guard
