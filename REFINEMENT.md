@@ -204,6 +204,17 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.50.0: **`.mv` container proof, CF/borrow type checker, struct/generic/ability/PTB verifier, extended compiler**:
+  `Spec/MoveContainer.lean` verified minimal Sui Move v7 container (`serializeContainer`/`deserializeContainer`,
+  `deserializeContainer_serializeContainer`, byte-equality checks vs `Move.Format.serialize`; axioms
+  `[propext, Quot.sound]`); `Spec/MoveTypeCheckCF.lean` annotation-based type checker with locals, branches and
+  borrow/reference fragment (`Spec.CF.check_sound`, `check_no_local_error`, rejections for borrow/copy/move;
+  axioms `[propext, Classical.choice, Quot.sound]`); `Spec/MoveVerifier.lean` modeled structs/generics/abilities/
+  visibility/PTB resource checker (`checkProgram_sound`, `ptbRun_sound`, total value + object-id uniqueness);
+  `Spec/Compiler.lean` adds typed `u64/u128`+casts (`compileT_sound`), de Bruijn locals/`let` (`compileL_sound`)
+  and verified inline calls (`compileF_sound`). `lake build` 104 jobs, 0 warnings; `lskTool test` 20/20 +
+  market.mv PASS. TCB boundaries documented per file (container metadata/full codec, borrow graph/fixpoint,
+  full Move verifier/PTB runtime, recursion/call ABI).
 * kit v0.49.0: **formal bytecode codec, fragment type checker, expanded compiler**: `Spec/MoveCodec.lean`
   verified byte-level serializer/decoder for the `Spec.Ins` subset (real Move opcodes/LE/ULEB, v7 abort pair;
   `decodeIns_encodeIns`, `decodeIns_append_encode`, `decodeBody_encodeBody`, `arithBody_roundtrip`,
