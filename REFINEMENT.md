@@ -204,6 +204,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.46.0: **overflow-aware summary arms close the `CallSide` gap completely**: `Spec/MoveVM` arms
+  `.callFundingOwed`/`.callFundingDelta` use `fundingOwedStep`/`fundingDeltaStep` (`Spec/PerpsDefs`, `mulU128` in
+  `Spec/U128`) and abort `.arithmeticOverflow` exactly when the bytecode `Mul` checks fail; `Spec/Perps` gains
+  `fundingOwed_exec_overflow`/`fundingDelta_exec_overflow` and updated `accrueModel`; `Open`/`Liquidate`/
+  `SettleClose`/`Withdraw` models include the `fundingOwedSafe`/overflow branch; frames are unconditional:
+  `callSide_universal` and `frameExec_simulates` without `CallSide`/`SafeCall`. `lake build` 88 jobs, 0 warnings;
+  `lskTool test` 20/20 + market.mv PASS (39 bodies, withdraw 172/172).
 * kit v0.45.0: **`FrameSide`**: maximal discharge of `CallSide`. `MulCheck`/fits characterization; pnl, notional,
   fundingDelta `h1` and all other call payloads discharged unconditionally; `SafeCall` isolates only the two
   partial u128 products (`fundingOwed size*(acc-entry)` and `fundingDelta (price*rate)*elapsed`);
@@ -374,7 +381,7 @@ first — `notional_of` (8 instructions) and `funding_delta` (13) are the natura
 bytecode uses only L1 opcodes — then L3 (`Pack`/`Unpack`), then L4 (frames), then L5 (module specs), and only then
 the composition to `open`/`close`/`liquidate`.
 
-**Current status (kit v0.44.0):** every entry point of `perps::market` is bytecode-refined, including `open`
+**Current status (kit v0.46.0):** every entry point of `perps::market` is bytecode-refined, including `open`
 (310/310), `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172, end-to-end `withdraw_exec` in
 `Spec/Withdraw.lean`), `close` (17/17), `deposit`, `add_liquidity`, `remove_liquidity`, `new_market`, `poke`, the
 small setters/getters and the views. Layers 4–6 are implemented: call-frame equivalences (`CallFrames`,
