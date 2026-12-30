@@ -204,6 +204,15 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.48.0: **verified Lean→Move-bytecode compiler pilot**: `Spec/Compiler.lean` defines
+  `Expr := const | add | sub | mul`, `compile : Expr → List Ins`, `eval : Expr → Option UInt64` and proves
+  `compile_sound_ok`/`compile_sound_overflow`/`compile_sound_exec_*` against `Spec.exec` (overflow modelled
+  exactly, axioms `[propext, Classical.choice, Quot.sound]`); `Spec/MoveEmit.lean` serializes `List Spec.Ins`
+  bodies to real Move v7 `.mv` bytes with `Move.Format.serialize`, remaps branches/aborts and roundtrips via
+  `Spec.Decode` (`12` self-test checks; `sui move disassemble` accepts emitted modules); `Spec/CompilerEmit.lean`
+  checks the full Lean expr → `.mv` → decode pipeline (`6` checks). `lake build` 94 jobs, 0 warnings.
+  TCB boundary: compiler soundness is formal against `Spec.exec`; `.mv` serializer uses trusted leansui codec
+  plus executable roundtrip/disassembler checks (no serialized-byte theorem yet).
 * kit v0.47.0: **all entry thresholds closed; module bundle consolidated**: `liquidate_exec` has no
   `hmulMMR`/`hmul100` hypotheses (overflow-aware `liqAfterCalc` with `liq_mmr_overflow` pc 86 and
   `liq_mul100_overflow` pc 105); `close_exec` is unconditional over the honest `closeModel`
