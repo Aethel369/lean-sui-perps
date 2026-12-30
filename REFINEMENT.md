@@ -204,6 +204,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.41.0 (layer 6): **module composition and bytecode link** in `Spec/MarketModule.lean`,
+  `Spec/PerpsDecode.lean`, `Spec/MarketRuntime.lean`, `Spec/Market.lean`: module inventory
+  (`MarketEntry.program_length`) and `market_module_refines` bundle; decoder from the compiled
+  `market.mv` to `Spec.Ins` with `checkMarketFile` verified on the real module (38 full bodies + `withdraw` six
+  tramo slices: all equal); runtime coverage of all 9 local calls (`CallFrames`), all 25 framework arms
+  (`Framework`), and `market_programs_runtime_covered`. `lake build` 76 jobs, 0 warnings. Gap found: `withdraw`
+  still has only its six tramo theorems, no single `withdraw_exec` composition yet.
 * kit v0.40.0 (layer 5): **Sui framework specs** in `Spec/FrameworkBalance.lean`, `Spec/FrameworkTable.lean`,
   `Spec/FrameworkHost.lean` (aggregated by `Spec/Framework.lean`): explicit specs and `step`-arm implementation
   theorems for `balance::{split,join,value,zero}`, `coin::{value,into_balance,take,from_balance}`,
