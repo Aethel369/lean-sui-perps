@@ -204,6 +204,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.47.0: **all entry thresholds closed; module bundle consolidated**: `liquidate_exec` has no
+  `hmulMMR`/`hmul100` hypotheses (overflow-aware `liqAfterCalc` with `liq_mmr_overflow` pc 86 and
+  `liq_mul100_overflow` pc 105); `close_exec` is unconditional over the honest `closeModel`
+  (`callPriceChecked` abort 3/2 → `accrueModel` → `settleCloseModel`, no `hp/hts/hage/hacc/s'`);
+  `withdrawProgram` moved to `Spec/Perps` to break the import cycle, `MarketModuleRefines` now carries
+  `withdraw_exec` directly and `MarketModuleRefinesFull` is a compatibility abbreviation.
+  `lake build` 88 jobs, 0 warnings; `lskTool test` 20/20 + market.mv PASS.
 * kit v0.46.0: **overflow-aware summary arms close the `CallSide` gap completely**: `Spec/MoveVM` arms
   `.callFundingOwed`/`.callFundingDelta` use `fundingOwedStep`/`fundingDeltaStep` (`Spec/PerpsDefs`, `mulU128` in
   `Spec/U128`) and abort `.arithmeticOverflow` exactly when the bytecode `Mul` checks fail; `Spec/Perps` gains
@@ -381,10 +388,11 @@ first — `notional_of` (8 instructions) and `funding_delta` (13) are the natura
 bytecode uses only L1 opcodes — then L3 (`Pack`/`Unpack`), then L4 (frames), then L5 (module specs), and only then
 the composition to `open`/`close`/`liquidate`.
 
-**Current status (kit v0.46.0):** every entry point of `perps::market` is bytecode-refined, including `open`
+**Current status (kit v0.47.0):** every entry point of `perps::market` is bytecode-refined, including `open`
 (310/310), `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172, end-to-end `withdraw_exec` in
 `Spec/Withdraw.lean`), `close` (17/17), `deposit`, `add_liquidity`, `remove_liquidity`, `new_market`, `poke`, the
-small setters/getters and the views. Layers 4–6 are implemented: call-frame equivalences (`CallFrames`,
+small setters/getters and the views. All entry theorems are unconditional (no arithmetic/overflow hypotheses):
+`open_exec`, `close_exec` over `closeModel`, `liquidate_exec`, `settleClose_exec`, `withdraw_exec`, etc. Layers 4–6 are implemented: call-frame equivalences (`CallFrames`,
 `FrameGeneral` arbitrary code/pc, `FrameAccrueTerm` unconditional accrue termination), Sui framework specs
 (`FrameworkBalance`/`FrameworkTable`/`FrameworkHost`), module composition (`MarketModule`, `MarketWithdraw`,
 `MarketRuntime`) and a compiled-bytecode decoder check (`PerpsDecode.checkMarketPrograms`; `lskTool test` reports
