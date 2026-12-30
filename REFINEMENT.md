@@ -204,6 +204,13 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.44.0: **nested frame-stack semantics** in `Spec/FrameExec.lean`: real caller-frame stack with
+  `frameStep`/`frameExec`, nested callee execution, `ret` splicing via `returnTo`, termination via `frameMeasure`,
+  `frameExec_simulates` (under `CallSide` along reachable states), and end-to-end `open_frame_exec`,
+  `liquidate_frame_exec`, `withdraw_frame_exec`, `settleClose_frame_exec`; `MarketRuntime` updated with
+  unconditional accrue coverage (`market_runtime_accrue_unconditional`) and arbitrary-pc `call_arms_covered_at`.
+  `lake build` 86 jobs, 0 warnings. Remaining honest gap: `CallSide` arithmetic/stack side conditions are not
+  discharged globally.
 * kit v0.43.0: **Layer-4/6 gap closure**: `Spec/FrameAccrueTerm.lean` (`accrue_terminates`, unconditional
   `frame_callAccrue_total`/`frameFor_callAccrue_total`), `Spec/FrameGeneral.lean` (`frameFor_call*_at` for
   arbitrary code/pc, all 9 calls), `Spec/MarketWithdraw.lean` (`MarketModuleRefinesFull` including `withdraw_exec`),
@@ -360,11 +367,15 @@ first — `notional_of` (8 instructions) and `funding_delta` (13) are the natura
 bytecode uses only L1 opcodes — then L3 (`Pack`/`Unpack`), then L4 (frames), then L5 (module specs), and only then
 the composition to `open`/`close`/`liquidate`.
 
-**Current status (kit v0.38.0):** every entry point of `perps::market` is bytecode-refined, including `open`
-(310/310). `open` (310/310), `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172), `close` (17/17),
-`deposit`, `add_liquidity`, `remove_liquidity`, `new_market`, `poke`, the small setters/getters and the views are
-proved in `Spec/`.
+**Current status (kit v0.44.0):** every entry point of `perps::market` is bytecode-refined, including `open`
+(310/310), `liquidate` (290/290), `settle_close` (246/246), `withdraw` (172/172, end-to-end `withdraw_exec` in
+`Spec/Withdraw.lean`), `close` (17/17), `deposit`, `add_liquidity`, `remove_liquidity`, `new_market`, `poke`, the
+small setters/getters and the views. Layers 4–6 are implemented: call-frame equivalences (`CallFrames`,
+`FrameGeneral` arbitrary code/pc, `FrameAccrueTerm` unconditional accrue termination), Sui framework specs
+(`FrameworkBalance`/`FrameworkTable`/`FrameworkHost`), module composition (`MarketModule`, `MarketWithdraw`,
+`MarketRuntime`) and a compiled-bytecode decoder check (`PerpsDecode.checkMarketPrograms`; `lskTool test` reports
+39 full bodies equal their `Spec` literals including `withdraw` 172/172).
 
-What is NOT claimed anywhere in this repo: that any theorem in `Program.lean` is about the bytecode. The only link
-between the Move code and the model is the unit test `pure_math_matches_the_model`, which runs the same numbers
-through both.
+What is NOT claimed anywhere in this repo: that any theorem in `Program.lean` is about the bytecode. The link
+between the Move code and the model in `Spec/` is the decoder check in `Spec/PerpsDecode.lean` and `lskTool test`;
+the legacy `Program.lean` model is still linked only by its unit test `pure_math_matches_the_model`.
