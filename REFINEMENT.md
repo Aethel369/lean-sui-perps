@@ -204,6 +204,16 @@ Sub 2, Mul 1, Div 1, Ge 1, Add 1, FreezeRef 1, Pack 1, Ret 1. Call sites: `balan
   `balance::zero`, 18-field `Pack Market`, `MarketCreated` event and `transfer::share_object`; machine gains
   `balZero`, `tableNew`, `packMarket`, `packMarketCreated`, `shareMarket`, `.marketVal`, `.table`. 0 warnings;
   axioms `[propext, Classical.choice, Quot.sound]`.
+* kit v0.49.0: **formal bytecode codec, fragment type checker, expanded compiler**: `Spec/MoveCodec.lean`
+  verified byte-level serializer/decoder for the `Spec.Ins` subset (real Move opcodes/LE/ULEB, v7 abort pair;
+  `decodeIns_encodeIns`, `decodeIns_append_encode`, `decodeBody_encodeBody`, `arithBody_roundtrip`,
+  `compileArith_roundtrip`; full `.mv` container remains leansui-trusted/tested); `Spec/MoveTypeCheck.lean`
+  verified stack/type checker for the branch-free fragment (`typeStep_sound`, `typed_step_cons`,
+  `exec_typed_aux`, `typeCheck_sound`, `typeCheck_no_stack_error`, `U64Code.typeCheck_ok`; not a full Move
+  verifier); `Spec/Compiler.lean` adds `Expr.div`, `BExpr` (tt/ff/lt/le/gt/ge/eq/beq/not, `compileB_sound`)
+  and `CExpr` conditionals with absolute branch targets (`compileC_sound`, untaken-branch overflow ignored);
+  `Spec/CompilerEmit.lean` end-to-end check now 15 checks. `lake build` 98 jobs, 0 warnings; axioms
+  `[propext, Classical.choice, Quot.sound]`.
 * kit v0.48.0: **verified Lean→Move-bytecode compiler pilot**: `Spec/Compiler.lean` defines
   `Expr := const | add | sub | mul`, `compile : Expr → List Ins`, `eval : Expr → Option UInt64` and proves
   `compile_sound_ok`/`compile_sound_overflow`/`compile_sound_exec_*` against `Spec.exec` (overflow modelled
